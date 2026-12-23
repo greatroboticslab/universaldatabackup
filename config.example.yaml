@@ -1,0 +1,81 @@
+# Copy to config.yaml (or just use the desktop app: python -m backup.gui, which writes this file).
+# Secrets: ${NAME} placeholders are filled from environment variables, GitHub Actions secrets,
+# or a hidden local file .secrets/api_keys.env (NAME=value lines) next to this file. The GUI manages that file.
+#
+# Each source backs up into its own folder:  images/<folder>/  (folder defaults to the source name).
+backup_repo:
+  repo: your-user/your-data-backup     # the GitHub repo that stores the merged data
+  branch: main
+  token: ${BACKUP_GH_TOKEN}            # fine-grained PAT with Contents: read/write on that repo
+
+# What to pull. images = raw images only (no labels); images_and_labels = both (default).
+# Override per source with `grab:` below, or for one run with:  --grab images
+grab: images_and_labels
+
+# Optional: merge differently-named labels into one canonical class.
+classes:
+  cat: [Cat, kitty, feline]
+  dog: [Dog, puppy]
+
+sources:
+  - name: roboflow-main
+    type: roboflow
+    folder: roboflow-main              # optional: images/<folder>/ in the backup (default = name)
+    api_key: ${ROBOFLOW_API_KEY}
+    workspace: my-workspace
+    project: my-project
+    version: 3
+    format: yolov8                     # YOLO labels
+    # grab: images                     # uncomment to take only the raw images from this source
+
+  # GitHub, simplest form: paste links. A link can be a whole repo, a folder, or a single image.
+  # Only the images are grabbed (sub-folders are kept, e.g. cats/ and dogs/). No spreadsheet needed.
+  - name: field-photos
+    type: github
+    folder: field                      # optional
+    urls:
+      - https://github.com/some-org/field-photos/tree/main/images/2024
+      - https://github.com/some-org/field-photos/blob/main/extra/cover.png
+    token: ${SOURCE_GH_TOKEN}          # only for private repos
+    # ref: main                        # only if a link has no branch (or the branch name contains a slash)
+
+  # Later, to also read labels from spreadsheets, add pointers to the SAME source. Labels attach to the
+  # images already backed up (nothing is stored twice). Paths are relative to the repo root.
+  - name: lab-repo
+    type: github
+    folder: lab
+    urls: [https://github.com/some-org/other-image-repo]
+    token: ${SOURCE_GH_TOKEN}
+    bbox_format: xyxy_px               # xyxy_px | xywh_px | yolo_norm
+    columns:
+      image: filename
+      class: label
+      bbox: [xmin, ymin, xmax, ymax]
+      split: split                     # optional
+    datasets:
+      - spreadsheet: annotations/batch1.xlsx
+        images: images/batch1
+      - spreadsheet: annotations/batch2.xlsx
+        images: images/batch2
+        sheet: Sheet1                  # optional: which Excel tab (name or number)
+        bbox_format: xywh_px           # optional: override per pair
+        columns: { class: category }   # optional: override per pair
+
+  # Without a link, the repo can be named directly (needs pointers):
+  #   repo: owner/name
+
+  # --- Roboflow, every original image (labeled or not) instead of a version export ---
+  # - name: my-roboflow-all
+  #   type: roboflow
+  #   mode: original
+  #   workspace: my-workspace
+  #   project: my-project
+  #   api_key: ${ROBOFLOW_API_KEY}
+  #   query: ""      # blank = everything (RoboQL; "*" is invalid)
+
+  # --- Folders / image files on this computer (read-only) ---
+  # - name: unlabeled-photos
+  #   type: local
+  #   paths:
+  #     - 'C:\Users\me\Pictures\batch1'
+  #     - /home/me/photos/one.jpg

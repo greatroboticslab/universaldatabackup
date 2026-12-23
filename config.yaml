@@ -1,0 +1,18 @@
+backup_repo:
+  repo: ''
+  branch: main
+  token: ${BACKUP_GH_TOKEN}
+grab: images_and_labels
+classes: {}
+sources:
+- name: 3dai
+  type: github
+  urls:
+  - https://github.com/greatroboticslab/3DAI/tree/main/dataset
+- name: laser-assisted-computer-vision
+  type: roboflow
+  workspace: mtsu-2h73y
+  project: laser-assisted-computer-vision
+  mode: original
+  api_key: ${ROBOFLOW_API_KEY_LASER_ASSISTED_COMPUTER_VISION}
+  include_unassigned: true

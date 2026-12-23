@@ -1,0 +1,6 @@
+.secrets/
+secrets.env
+secrets.dates.json
+preview/
+__pycache__/
+.pytest_cache/

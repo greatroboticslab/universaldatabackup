@@ -1,0 +1,18 @@
+Each folder here holds one source and can be pushed to GitHub by itself.
+
+With git (recommended). Make an empty repo on GitHub first, then, in a terminal:
+
+    cd <folder>
+    git init -b main
+    git add .
+    git commit -m "Add data"
+    git remote add origin https://github.com/<you>/<repo>.git
+    git push -u origin main
+
+Good to know
+  - GitHub rejects any single file over 100 MB, and repos get slow beyond a few GB (consider Git LFS).
+  - Dragging files onto the GitHub website works for small sets only: about 100 files per upload,
+    25 MB per file. Use git for anything bigger.
+  - Folders in this export: 3dai, __pycache__, laser-assisted-computer-vision
+  - Running the export again overwrites files with the same names; files you deleted from a source stay here
+    until you delete them.
